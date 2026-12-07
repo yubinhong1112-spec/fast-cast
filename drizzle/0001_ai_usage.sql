@@ -1,0 +1,1 @@
+CREATE TABLE ai_usage (person TEXT NOT NULL, day TEXT NOT NULL, used INTEGER NOT NULL, PRIMARY KEY(person,day));

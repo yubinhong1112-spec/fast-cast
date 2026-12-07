@@ -1,0 +1,7 @@
+[browser]
+# 기본값이 사용 통계를 외부로 보내 "PC 밖으로 나가는 경로 0개"와 충돌한다
+gatherUsageStats = false
+
+[server]
+# 같은 네트워크의 다른 기기에서 접속하지 못하게 이 PC에서만 연다
+address = "localhost"

@@ -1,0 +1,12 @@
+/dist/server/
+/dist/.openai/
+.env*
+!.env.example
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+.venv/
+__pycache__/
+node_modules/
+outputs/
