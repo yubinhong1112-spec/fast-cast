@@ -1,8 +1,14 @@
-# Fast Quest
+# Fast Cast
 
 스타트업과 중소기업을 위한 실무 채용 데모입니다. 기업은 과제를 만들어 응시 링크를 공유합니다. 지원자는 답안과 포트폴리오를 제출하고, 기업은 과제 점수와 면접 리포트를 확인합니다.
 
 [공개 데모](https://marketing-quest-studio.coraldune35.chatgpt.site/)
+
+## QR 관객 체험
+
+[3분 채용 체험](https://marketing-quest-studio.coraldune35.chatgpt.site/experience.html) · [발표용 QR PNG](dist/fast-cast-qr.png)
+
+관객이 자료 가림, 가상 응시, 포트폴리오 평가, 점수 확정, 면접 순위를 한 기기에서 체험합니다. 예시 6개의 로컬 AI 초안과 검토 점수는 `dist/experience-data.json`에 있습니다. 체험 선택은 브라우저 메모리에서만 처리하며 새로고침하면 초기화됩니다. 실제 기업 과제는 생성 시 포트폴리오 비중을 0~100%로 정합니다. 비중이 있으면 포트폴리오 제출이 필수이며 새 평가의 종합점수에 반영됩니다. AI 모델 연결 환경에서는 자유 서술형 포트폴리오도 평가하고, 공개 서버의 실제 모집에서는 담당자가 점수와 근거를 입력합니다.
 
 ## 디자인 수정하기
 

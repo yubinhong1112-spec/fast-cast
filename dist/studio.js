@@ -249,6 +249,9 @@ function editor() {
     field("org", "모집 조직", d.org, 80) +
     field("role", "모집 역할", d.role, 60) +
     "</div>" +
+    '<label class="field">종합 점수 중 포트폴리오 비중 (%)<input type="number" min="0" max="100" required name="portfolioWeight" value="' +
+    esc(d.portfolioWeight ?? 30) +
+    '"></label><p class="subtle">나머지는 퀘스트 점수입니다. 포트폴리오 비중이 있으면 관련 경험 제출이 필수입니다.</p>' +
     field("title", "과제 제목", d.title) +
     field("brief", "업무 배경", d.brief, 2400, true) +
     field("writing", "서술형 제출 과제", d.writing, 1400, true) +
@@ -353,6 +356,7 @@ function syncDraft() {
   });
   draft.reference = String(data.get("reference") || "").trim();
   draft.priorities = String(data.get("priorities") || "");
+  draft.portfolioWeight = Number(data.get("portfolioWeight"));
   draft.interviewCount = Number(data.get("interviewCount"));
   draft.minutes = Number(data.get("minutes"));
   draft.listed = data.has("listed");
@@ -511,7 +515,13 @@ function apply(q, practice) {
       .join("") +
     field("writing", q.writing, "", 4000, true) +
     field("contribution", "이 과제에서 내가 맡은 역할", "", 250) +
-    '<label class="field">함께 제출할 포트폴리오 경험 (선택)<textarea name="portfolioText" maxlength="8000" placeholder="관련 프로젝트에서 맡았던 일과 결과를 적거나 포트폴리오의 일부를 붙여 넣으세요."></textarea></label><label class="field">파일에서 가져오기<input type="file" id="portfolio-file" accept=".txt,.md,text/plain,text/markdown" aria-describedby="file-hint"></label><p class="subtle" id="file-hint">TXT·MD 파일 한 개, 최대 32KB·8,000자. 가져온 내용은 제출 전에 수정할 수 있어요.</p>' +
+    '<label class="field">함께 제출할 포트폴리오 경험 ' +
+    (q.portfolioWeight
+      ? "(필수 · 종합 점수의 " + q.portfolioWeight + "%)"
+      : "(선택)") +
+    "<textarea " +
+    (q.portfolioWeight ? "required" : "") +
+    ' name="portfolioText" maxlength="8000" placeholder="관련 프로젝트에서 맡았던 일과 결과를 적거나 포트폴리오의 일부를 붙여 넣으세요."></textarea></label><label class="field">파일에서 가져오기<input type="file" id="portfolio-file" accept=".txt,.md,text/plain,text/markdown" aria-describedby="file-hint"></label><p class="subtle" id="file-hint">TXT·MD 파일 한 개, 최대 32KB·8,000자. 가져온 내용은 제출 전에 수정할 수 있어요.</p>' +
     '<p class="subtle">제출물과 피드백은 내 포트폴리오에서 다시 볼 수 있습니다. ' +
     identity() +
     '</p><fieldset><legend>제출 전 확인</legend><p id="consent-details">' +
@@ -601,6 +611,22 @@ function results(id, r) {
     "</div>"
   );
 }
+function scoreBreakdown(r) {
+  if (!r.portfolioWeight || !r.review) return "";
+  return (
+    '<div class="note">퀘스트 ' +
+    r.review.questScore +
+    "점 × " +
+    (100 - r.portfolioWeight) +
+    "% + 포트폴리오 " +
+    r.review.portfolioScore +
+    "점 × " +
+    r.portfolioWeight +
+    '%</div><p class="copy">' +
+    esc(r.review.portfolioFeedback || "") +
+    "</p>"
+  );
+}
 function interviewReport(r) {
   const insight = r.analysis;
   const limits = writtenLimits(r.criteria, r.max);
@@ -649,9 +675,10 @@ function interviewReport(r) {
     esc(r.writing) +
     '</p></div><div class="doc"><b>지원자가 제출한 포트폴리오</b><p class="copy">' +
     esc(r.portfolioText || "제출된 포트폴리오가 없습니다.") +
-    '</p></div></section></div><aside class="panel"><h2>퀘스트 최종 점수</h2><strong class="score">' +
+    '</p></div></section></div><aside class="panel"><h2>최종 점수</h2><strong class="score">' +
     r.review.total +
     " / 100</strong>" +
+    scoreBreakdown(r) +
     '<ul class="rubric-list">' +
     r.criteria
       .map((c, i) => {
@@ -730,6 +757,7 @@ function report(r) {
           ? "연습 답안을 저장했습니다. 아래 평가 기준에 맞춰 제안을 점검해 보세요."
           : "담당자가 서술형 평가를 완료하면 점수가 표시됩니다.") +
     "</p>" +
+    scoreBreakdown(r) +
     (r.practice && !r.max ? list(r.criteria.map(criterionLabel)) : "") +
     (r.review
       ? list(
@@ -771,6 +799,18 @@ function report(r) {
               '"></label>',
           )
           .join("") +
+        (r.portfolioWeight
+          ? '<label class="field">포트폴리오 점수 (100점)<input type="number" min="0" max="100" required name="portfolioScore" value="' +
+            esc(r.review?.portfolioScore ?? "") +
+            '"></label>' +
+            field(
+              "portfolioFeedback",
+              "직무 관련성 · 본인 기여 · 성과 · 회고 근거",
+              r.review?.portfolioFeedback ?? "",
+              1800,
+              true,
+            )
+          : "") +
         field(
           "feedback",
           "답안에서 확인한 근거와 피드백",
@@ -1012,8 +1052,7 @@ async function render() {
       }
     }
     document.title =
-      (main.querySelector("h1")?.textContent ?? "실무 퀘스트") +
-      " · Fast Quest";
+      (main.querySelector("h1")?.textContent ?? "실무 퀘스트") + " · Fast Cast";
     document.querySelectorAll(".nav nav a").forEach((a) => {
       if (a.hash === "#" + view) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
@@ -1110,6 +1149,7 @@ main.addEventListener("change", (e) => {
     }
     const imported = fromApproved(data);
     if (draft) {
+      imported.portfolioWeight = draft.portfolioWeight;
       imported.interviewCount = draft.interviewCount;
       imported.listed = draft.listed;
       if (draft.title === imported.title) {
@@ -1195,6 +1235,11 @@ main.addEventListener("click", (e) => {
       r.points.forEach(
         (n, i) => (main.querySelector('[name="point' + i + '"]').value = n),
       );
+      if (activeReport.portfolioWeight) {
+        main.querySelector('[name="portfolioScore"]').value = r.portfolioScore;
+        main.querySelector('[name="portfolioFeedback"]').value =
+          r.portfolioFeedback;
+      }
       main.querySelector('[name="feedback"]').value = r.feedback;
       toast("초안을 검토한 뒤 저장하세요.");
     }
@@ -1238,6 +1283,8 @@ main.addEventListener("submit", (e) => {
         points: activeReport.criteria.map((_, i) =>
           Number(data.get("point" + i)),
         ),
+        portfolioScore: Number(data.get("portfolioScore")),
+        portfolioFeedback: data.get("portfolioFeedback"),
         feedback: data.get("feedback"),
       });
       await render();

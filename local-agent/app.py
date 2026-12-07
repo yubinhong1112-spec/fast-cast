@@ -85,7 +85,7 @@ def hide_selected():
     state.manual_terms = ""
 
 
-st.set_page_config(page_title="Fast Quest · 로컬 분석기", layout="wide")
+st.set_page_config(page_title="Fast Cast · 로컬 분석기", layout="wide")
 st.title("기밀 검토와 내보내기")
 st.caption("모든 처리는 이 PC에서만 이뤄집니다. 승인한 값만 quest_input.json으로 저장됩니다.")
 

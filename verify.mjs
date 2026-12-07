@@ -213,3 +213,56 @@ await campaignOwner("interview/" + submissionId, {}, 403);
 console.log(
   "면접 정원 1명 · 평가 전과 정원 밖 리포트 제한 · 재평가 순위, 제출한 포트폴리오 연결 확인",
 );
+
+// 점수 비중은 모집마다 저장하고, 기존 모집의 계산은 유지한다.
+const weighted = await campaignOwner("publish", {
+  request: randomUUID(),
+  quest: { ...campaign, portfolioWeight: 30, interviewCount: 1 },
+});
+await campaignApplicant(
+  "submit/" + weighted.id,
+  { ...response, picks: [] },
+  400,
+);
+const weightedAnswer = await campaignApplicant("submit/" + weighted.id, {
+  ...response,
+  picks: [],
+  portfolioText: "전환율을 비교한 마케팅 실험을 직접 설계했습니다.",
+});
+const weightedSecond = await uninvited("submit/" + weighted.id, {
+  ...response,
+  picks: [],
+  portfolioText: "광고 소재를 검토하고 결과를 공유했습니다.",
+});
+const evalData = {
+  points: [20, 20, 20, 20],
+  feedback: "제안의 근거를 확인했습니다.",
+  portfolioFeedback: "소재 실험 경험을 확인했습니다.",
+};
+await campaignOwner(
+  "evaluate/" + weightedAnswer.id,
+  { ...evalData, portfolioScore: 101 },
+  400,
+);
+await campaignOwner("evaluate/" + weightedAnswer.id, {
+  ...evalData,
+  portfolioScore: 95,
+});
+await campaignOwner("evaluate/" + weightedSecond.id, {
+  ...evalData,
+  points: [23, 23, 23, 23],
+  portfolioScore: 25,
+});
+assert.equal(
+  (await campaignApplicant("answer/" + weightedAnswer.id)).review.total,
+  85,
+);
+assert.deepEqual((await campaignOwner("results/" + weighted.id)).shortlist, [
+  weightedAnswer.id,
+]);
+assert.equal(
+  (await campaignOwner("interview/" + weightedAnswer.id, {})).review
+    .portfolioScore,
+  95,
+);
+console.log("퀘스트·포트폴리오 70/30 합산 및 순위 역전, 미제출·범위 검사 확인");

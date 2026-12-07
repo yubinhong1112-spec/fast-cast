@@ -23,11 +23,15 @@ function cleanQuest(d) {
   const minutes = Number(d.minutes);
   if (!Number.isInteger(minutes) || minutes < 1 || minutes > 180)
     fail(400, "소요 시간을 확인하세요.");
+  const weight = d.portfolioWeight ?? 0;
+  if (!Number.isInteger(weight) || weight < 0 || weight > 100)
+    fail(400, "포트폴리오 비중을 확인하세요.");
   const target = Number(d.interviewCount ?? 3);
   if (!Number.isInteger(target) || target < 1 || target > 100)
     fail(400, "면접 인원은 1~100명으로 입력하세요.");
   return {
     interviewCount: target,
+    portfolioWeight: weight,
     reference: d.reference ? str(d.reference, 3000, "기업 모범답안") : "",
     priorities: d.priorities ? str(d.priorities, 800, "직무 역량") : "",
     kind: d.kind,
@@ -280,6 +284,7 @@ export async function api(req, env) {
         created: row.created,
         writing: a.writing,
         contribution: a.contribution,
+        portfolioWeight: q.portfolioWeight || 0,
         portfolioText: a.portfolioText || "",
         score: row.score,
         max: q.questions.length * 10,
@@ -354,6 +359,40 @@ export async function api(req, env) {
         ? "근거 문장이 지정되지 않은 항목은 0점으로 반영했습니다. "
         : "";
       return { points, feedback: (feedback + data.feedback).slice(0, 1800) };
+    }
+    async function assessSubmission(q, answer) {
+      const review = await assess(q, answer.writing, limitsFor(q));
+      if (q.portfolioWeight) {
+        const portfolio = await assess(
+          {
+            writing: "지원자의 포트폴리오에서 " + q.role + " 역량을 평가한다.",
+            materials: [{ label: "중점 역량", text: q.priorities || q.role }],
+            reference: "",
+            criteria: [
+              "직무 관련성",
+              "본인 기여",
+              "검증 가능한 결과",
+              "회고와 개선",
+            ],
+          },
+          answer.portfolioText,
+          [25, 25, 25, 25],
+        );
+        review.portfolioScore = portfolio.points.reduce((a, b) => a + b, 0);
+        review.portfolioFeedback = portfolio.feedback;
+      }
+      return review;
+    }
+    function finalize(q, review, choiceScore) {
+      review.questScore =
+        choiceScore + review.points.reduce((a, b) => a + b, 0);
+      const weight = q.portfolioWeight || 0;
+      review.total = Math.round(
+        (review.questScore * (100 - weight) +
+          (review.portfolioScore || 0) * weight) /
+          100,
+      );
+      return review;
     }
     const shortlist = (quest, count) =>
       all(
@@ -581,6 +620,8 @@ export async function api(req, env) {
             : "",
           contribution: str(b.contribution, 250, "맡은 역할"),
         };
+        if (q.portfolioWeight && !a.portfolioText)
+          fail(400, "포트폴리오 경험을 입력해 주세요.");
         const key = crypto.randomUUID();
         await stmt(
           "INSERT INTO applications(id,quest,person,alias,answers,score) VALUES(?,?,?,?,?,?) ON CONFLICT(quest,person) DO NOTHING",
@@ -602,10 +643,9 @@ export async function api(req, env) {
           (env.LOCAL_MODEL || env.OPENAI_API_KEY)
         ) {
           try {
-            const review = await assess(q, a.writing, limitsFor(q));
+            const review = await assessSubmission(q, a);
             review.source = "ai";
-            review.total =
-              score(q, picks) + review.points.reduce((sum, n) => sum + n, 0);
+            finalize(q, review, score(q, picks));
             await stmt(
               "UPDATE applications SET review=? WHERE id=? AND review IS NULL",
               JSON.stringify(review),
@@ -687,18 +727,35 @@ export async function api(req, env) {
         const { data: q } = await owned(row.quest);
         const limits = limitsFor(q);
         if (route === "ai-review") {
-          return out(await assess(q, JSON.parse(row.answers).writing, limits));
+          return out(await assessSubmission(q, JSON.parse(row.answers)));
         }
         const points = arr(b.points, limits.length, limits.length);
         if (
           points.some((n, i) => !Number.isInteger(n) || n < 0 || n > limits[i])
         )
           fail(400, "항목별 배점을 확인하세요.");
+        if (
+          q.portfolioWeight &&
+          (!Number.isInteger(b.portfolioScore) ||
+            b.portfolioScore < 0 ||
+            b.portfolioScore > 100)
+        )
+          fail(400, "포트폴리오 점수를 확인하세요.");
         const review = {
           points,
+          ...(q.portfolioWeight
+            ? {
+                portfolioScore: b.portfolioScore,
+                portfolioFeedback: str(
+                  b.portfolioFeedback,
+                  1800,
+                  "포트폴리오 평가 근거",
+                ),
+              }
+            : {}),
           feedback: str(b.feedback, 1800, "피드백"),
-          total: row.score + points.reduce((a, b) => a + b, 0),
         };
+        finalize(q, review, row.score);
         await stmt(
           "UPDATE applications SET review=? WHERE id=?",
           JSON.stringify(review),

@@ -57,7 +57,7 @@ const company = [
     focus: 3,
   },
   {
-    tag: "Fast Quest · 퀘스트 제작",
+    tag: "Fast Cast · 퀘스트 제작",
     title: "승인한 JSON을 퀘스트로 가져오세요",
     description:
       "‘퀘스트 직접 제작’ 화면의 ‘승인 JSON 가져오기’에서 quest_input.json을 선택하세요. 입력된 업무 배경과 평가 기준, 포함한 선택형 문항을 확인하고 모집 조직과 직무, 원하는 면접 인원을 정합니다. 평가자가 참고할 기업 모범답안도 작성할 수 있습니다. 샘플 파일로 이 단계부터 연습할 수도 있어요.",
@@ -72,7 +72,7 @@ const company = [
     focus: 2,
   },
   {
-    tag: "Fast Quest · 공유와 평가",
+    tag: "Fast Cast · 공유와 평가",
     title: "면접 대상자의 리포트를 열어 보세요",
     description:
       "응시 링크를 공유하고 제출된 과제의 평가를 마치세요. 결과 화면에서 설정한 면접 인원에 해당하는 지원자를 확인하고 리포트를 엽니다. 답안과 포트폴리오에서 드러난 근거를 면접 질문과 함께 살펴보세요.",
@@ -193,7 +193,7 @@ export function setupOnboarding(session) {
     const pages = paths[role],
       slide = pages?.[step];
     const top =
-      '<div class="tour-top"><span class="tour-brand">Fast Quest<span>.</span></span><button type="button" data-tour="skip" class="tour-pass">닫기</button></div>';
+      '<div class="tour-top"><span class="tour-brand">Fast Cast<span>.</span></span><button type="button" data-tour="skip" class="tour-pass">닫기</button></div>';
     if (!slide) {
       dialog.innerHTML =
         top +
