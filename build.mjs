@@ -7,6 +7,8 @@ const files = {
   "experience.js":"text/javascript",
   "experience-data.json":"application/json",
   "fast-cast-qr.png":"image/png",
+  "fast-cast-logo.png":"image/png",
+  "fast-cast-icon.png":"image/png",
   "index.html": "text/html",
   "studio.js": "text/javascript",
   "interview-example.js": "text/javascript",

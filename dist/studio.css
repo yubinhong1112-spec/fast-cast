@@ -82,18 +82,6 @@ button:disabled {
   letter-spacing: -1.65px;
   gap: 9px;
 }
-.logomark {
-  display: grid;
-  place-items: center;
-  width: 33px;
-  height: 33px;
-  border-radius: 10px;
-  color: white;
-  background: #142e56;
-  font: italic 900 24px/1 Arial;
-  letter-spacing: -2px;
-  padding-right: 3px;
-}
 .nav nav {
   gap: 26px;
   font-size: 15px;

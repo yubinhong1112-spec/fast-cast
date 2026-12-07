@@ -80,21 +80,6 @@ header {
 .wordmark {
   display: flex;
   align-items: center;
-  gap: 8px;
-  text-decoration: none;
-  font-size: 25px;
-  letter-spacing: -1.6px;
-  font-weight: 850;
-}
-.wordmark i {
-  width: 25px;
-  height: 23px;
-  background: repeating-linear-gradient(
-    120deg,
-    #2c4089 0 6px,
-    transparent 6px 9px
-  );
-  transform: skewX(-5deg);
 }
 #location {
   border-left: 1px solid #d4d7d9;
@@ -638,9 +623,6 @@ footer {
   .top {
     min-height: 55px;
     gap: 10px;
-  }
-  .wordmark {
-    font-size: 22px;
   }
   #location {
     padding-left: 10px;
