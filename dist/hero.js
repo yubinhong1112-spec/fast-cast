@@ -6,7 +6,7 @@ export function landing(role) {
         <div class="mq-caption"><span class="mq-marker" aria-hidden="true"></span>스타트업·중소기업 채용</div>
         <h1 tabindex="-1" id="mq-intro">실무 퀘스트에서<br><em>면접 질문까지.</em></h1>
         <p>우리 회사의 업무를 과제로 내고 지원자의 판단을 확인하세요.<br class="mq-wide"> 답안과 포트폴리오를 함께 보면 면접에서 물어볼 질문이 보입니다.</p>
-        <div class="mq-actions"><a class="mq-primary" href="/experience.html">회사 자료로 채용 체험</a>
+        <div class="mq-actions"><a class="mq-primary" href="/experience.html">기업·지원자 체험하기</a>
           ${role === "company" ? '<a class="mq-primary" href="#company">내 퀘스트 관리</a>' : role === "candidate" ? '<a class="mq-primary" href="#candidate">응시할 퀘스트 찾기</a>' : '<a class="mq-primary" href="#company">기업으로 시작</a><a class="mq-secondary" href="#candidate">지원자로 시작</a>'}
         </div>
       </div>
