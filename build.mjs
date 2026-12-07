@@ -41,7 +41,7 @@ export default {async fetch(request,env){
  const a=assets[url.pathname==="/"?"/index.html":url.pathname];
  if(!a)return new Response("페이지를 찾을 수 없습니다.",{status:404});
  const headers={"Content-Type":a.type+(a.binary?"":"; charset=utf-8"),"X-Content-Type-Options":"nosniff","Referrer-Policy":"same-origin","Cache-Control":a.binary?"public, max-age=3600":"no-cache","Content-Security-Policy":"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'"};
- if(a.type==="application/zip")headers["Content-Disposition"]='attachment; filename="QuestQuest-local.zip"';
+ if(a.type==="application/zip")headers["Content-Disposition"]='attachment; filename="Fast-Quest-local.zip"';
  return new Response(request.method==="HEAD"?null:a.binary?Uint8Array.from(atob(a.body),v=>v.charCodeAt(0)):a.body,{headers});
 }};
 `;

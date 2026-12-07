@@ -1013,7 +1013,7 @@ async function render() {
     }
     document.title =
       (main.querySelector("h1")?.textContent ?? "실무 퀘스트") +
-      " · QuestQuest";
+      " · Fast Quest";
     document.querySelectorAll(".nav nav a").forEach((a) => {
       if (a.hash === "#" + view) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
