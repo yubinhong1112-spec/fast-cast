@@ -326,13 +326,31 @@ export async function api(req, env) {
         {
           points: {
             type: "array",
-            items: { type: "integer" },
+            items: {
+              type: "integer",
+              enum: Array.from(
+                { length: Math.max(...limits) + 1 },
+                (_, i) => i,
+              ),
+            },
             minItems: limits.length,
             maxItems: limits.length,
           },
           evidence: {
             type: "array",
-            items: { type: "integer" },
+            items: {
+              type: "integer",
+              minimum: 0,
+              maximum: sentences.length,
+              ...(sentences.length < 150
+                ? {
+                    enum: Array.from(
+                      { length: sentences.length + 1 },
+                      (_, i) => i,
+                    ),
+                  }
+                : {}),
+            },
             minItems: limits.length,
             maxItems: limits.length,
           },
