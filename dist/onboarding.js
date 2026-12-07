@@ -5,6 +5,7 @@ const install = [
 ].join("\n");
 const launch =
   "& .\\.venv\\Scripts\\python.exe -X utf8 -m streamlit run app.py --server.address 127.0.0.1 --server.port 8501 --browser.gatherUsageStats false";
+export const localAnalyzerCommands = install + "\n" + launch;
 const company = [
   {
     tag: "내 PC · 처음 한 번",
